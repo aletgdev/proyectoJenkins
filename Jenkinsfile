@@ -17,9 +17,9 @@ pipeline {
 
         stage('1. Verificar Entorno') {
             steps {
-                echo 'Comprobando Java y Maven en el contenedor...'
+                echo 'Comprobando Java y Maven en Windows...'
 
-                sh '''
+                bat '''
                     java -version
                     mvn --version
                 '''
@@ -29,19 +29,19 @@ pipeline {
         stage('2. Compilar') {
             steps {
                 echo 'Compilando el proyecto...'
-                sh 'mvn clean compile -B'
+                bat 'mvn clean compile -B'
             }
         }
 
         stage('3. Tests Unitarios') {
             steps {
                 echo 'Ejecutando tests...'
-                sh 'mvn test -B'
+                bat 'mvn test -B'
             }
 
             post {
                 always {
-                    // Registra los resultados de JUnit en Jenkins
+                    // Registra los resultados de JUnit
                     junit allowEmptyResults: true,
                           testResults: '**/target/surefire-reports/*.xml'
                 }
@@ -51,7 +51,7 @@ pipeline {
         stage('4. Empaquetar (JAR)') {
             steps {
                 echo 'Generando el paquete JAR...'
-                sh 'mvn package -DskipTests -B'
+                bat 'mvn package -DskipTests -B'
             }
 
             post {
@@ -76,7 +76,7 @@ pipeline {
 
         always {
             // Limpia el workspace al terminar
-            cleanWs(deleteDirs: true, notFailBuild: true)
+            deleteDir()
         }
     }
 }
